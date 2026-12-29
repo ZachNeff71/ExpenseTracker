@@ -1,12 +1,43 @@
+import java.io.*;
 import java.util.*;
 
 public class Tracker{
-    private final String acountHolder = "";
     private float totalExpenses = 0;
+    private final File csv;
     private final HashMap <String, Float> expenses = new HashMap<>();
     private final Scanner input = new Scanner(System.in);
 
-    public void addExpense(){
+    public Tracker(File path){
+        csv = path;
+        loadData();
+    }
+
+    public void loadData(){
+        BufferedReader reader = null;
+        String line;
+        try{
+            reader = new BufferedReader(new FileReader(csv));
+            while((line = reader.readLine()) != null){
+                String[] row = line.split(",");
+                float price = Float.parseFloat(row[1]);
+                totalExpenses += price;
+                expenses.put(row[0], price);
+            }
+        }catch(Exception e){
+            System.out.println("There was an error with the file: " + e);
+        }
+        finally{
+            try{
+                reader.close();
+            }catch(IOException e){
+                System.out.println("There was an error");
+            }
+        }
+        System.out.println("Data has been loaded");
+    }
+
+    public void addExpense() throws IOException{
+        FileWriter writer = new FileWriter(csv, true);
         float amt;
         System.out.print("Name of expense: ");
         String expense = input.nextLine();
@@ -22,6 +53,8 @@ public class Tracker{
                 input.next();
             }
         }
+        writer.write(expense + ", " + amt + "\n");
+        writer.close();
         expenses.put(expense, amt);
         totalExpenses += amt;
     }
@@ -37,12 +70,8 @@ public class Tracker{
         System.out.println("Total amount spent: $" + totalExpenses + "\n");
     }
 
-    public String getName(){
-        return acountHolder;
-    }
-
     @Override
     public String toString(){
-        return "Expense Tracker Account Holder: " + acountHolder + "\nTotal Expenses: $" + totalExpenses + "\nExpenses: " + expenses;
+        return "Total Expenses: $" + totalExpenses + "\nExpenses: " + expenses;
     }
 }
