@@ -1,12 +1,22 @@
-import java.util.Scanner;
-
+import java.io.*;
+import java.util.*;
 public class User{
-    private Tracker tracker;
-    private String acountHolder;
+    private final Tracker tracker;
+    private final String acountHolder;
+    public static ArrayList<User> users = new ArrayList<>();
 
-    public User(Tracker t, String name){
-        tracker = t;
+    public User(String name){
         acountHolder = name;
+        File csv = new File("C:\\Users\\zneff\\OneDrive - Widener University\\Widener Work\\VsCode\\ExpenseTracker\\CSVFiles\\" + name + ".csv");
+        try{
+            if(csv.createNewFile())
+                System.out.println("File created");
+            else
+                System.out.println("File exists");
+        }catch(IOException e){
+            System.out.println("Loading file failed");
+        }
+        tracker = new Tracker(csv);
     }
 
     public void runAcount(){
